@@ -10,7 +10,7 @@ policy in `sgr.agent.approve_discount`.
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, Self, TypeVar
 
 from openai import OpenAI
 
@@ -49,11 +49,9 @@ class LLMClient:
         >>> result = llm.run_sgr(messages, RouterSchema)
     """
 
-    _instance: LLMClient | None = None
+    _instance: Self | None = None
 
-    def __new__(
-        cls, base_url: str | None = None, api_key: str | None = None
-    ) -> LLMClient:
+    def __new__(cls, base_url: str | None = None, api_key: str | None = None) -> Self:
         """Reuse one client per process."""
         if cls._instance is None:
             cls._instance = super().__new__(cls)

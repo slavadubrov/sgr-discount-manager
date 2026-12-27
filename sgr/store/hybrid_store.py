@@ -1,6 +1,8 @@
 import sqlite3
-import duckdb
+from pathlib import Path
 from typing import Any
+
+import duckdb
 
 
 class HybridFeatureStore:
@@ -11,8 +13,7 @@ class HybridFeatureStore:
         self.sql_path = sql_path
 
     def _load_sql(self, filename: str) -> str:
-        with open(f"sgr/store/sql/{filename}", "r") as f:
-            return f.read()
+        return (Path(__file__).parent / "sql" / filename).read_text()
 
     def _get_cold_data(self, user_id: str) -> dict[str, Any]:
         """Fetch analytical history from DuckDB."""
@@ -22,7 +23,7 @@ class HybridFeatureStore:
             with duckdb.connect(self.duck_path, read_only=True) as con:
                 row = con.execute(query, [user_id]).fetchone()
                 return {"user_ltv": row[0], "churn_probability": row[1]} if row else {}
-        except Exception as e:
+        except (duckdb.Error, OSError) as e:
             print(f"⚠️ DuckDB Error: {e}")
             return {}
 
@@ -40,7 +41,7 @@ class HybridFeatureStore:
                         "inventory_status": row[2],
                     }
                 return {}
-        except Exception as e:
+        except (sqlite3.Error, OSError) as e:
             print(f"⚠️ SQLite Error: {e}")
             return {}
 
