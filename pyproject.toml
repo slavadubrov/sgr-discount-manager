@@ -3,7 +3,7 @@ name = "sgr-discount-manager"
 version = "0.1.0"
 description = "Schema-Guided Reasoning demo: vLLM structured outputs plus an application-side discount policy"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.4.2",
     "openai>=2.9.0",
@@ -11,7 +11,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = [
+dev = ["ruff", "pyrefly", "skylos",
     "pre-commit>=4.5.0",
     "pytest>=8.0",
     "sqlfluff>=3.5.0",
@@ -20,3 +20,6 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.uv]
+exclude-newer = "7 days"

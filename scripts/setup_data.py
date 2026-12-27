@@ -1,7 +1,8 @@
-import sqlite3
-import duckdb
-import random
 import os
+import random
+import sqlite3
+
+import duckdb
 
 DATA_DIR = "data"
 SQL_DIR = "sgr/store/sql"

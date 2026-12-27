@@ -1,5 +1,14 @@
 # SGR Discount Manager
 
+![Keep discount decisions within policy. Sales request, model proposal, pricing policy.](docs/workflow.svg)
+
+With [uv](https://docs.astral.sh/uv/) and Make, run these commands from the repository root. Python 3.14 is the default.
+
+```sh
+make setup
+make test
+```
+
 Companion demo for the article [Schema-Guided Reasoning: vLLM, XGrammar, and Pydantic](https://slavadubrov.github.io/blog/2025/12/28/schema-guided-reasoning-vllm/).
 
 A pricing agent asks a model served by vLLM for a structured discount proposal. vLLM's structured outputs constrain the JSON shape during generation. The application still checks that the completion finished, validates the JSON with Pydantic, and approves or rejects the discount with a policy function.
@@ -34,7 +43,7 @@ The schema constrains the JSON shape. It does not make the proposed discount cor
 
 ## Prerequisites
 
-- Python 3.13+ and [`uv`](https://docs.astral.sh/uv/) for this project
+- Python 3.12+ and [`uv`](https://docs.astral.sh/uv/) for this project
 - For the full agent run, a machine that can run vLLM (an NVIDIA GPU is recommended). The offline tests need no model.
 
 ## Installation

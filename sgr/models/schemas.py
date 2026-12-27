@@ -1,5 +1,6 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field
-from typing import Literal, Union
 
 
 # --- Phase 1: Routing (Union for branching) ---
@@ -19,7 +20,7 @@ class GeneralResponse(BaseModel):
 
 
 class RouterSchema(BaseModel):
-    action: Union[FeatureLookup, GeneralResponse]
+    action: FeatureLookup | GeneralResponse
 
 
 # --- Phase 2: Pricing Logic (Cascade for sequential reasoning) ---
