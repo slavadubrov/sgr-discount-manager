@@ -1,5 +1,6 @@
 """Settings of the demo."""
 
+from decimal import Decimal
 from pathlib import Path
 
 # The vLLM server. Change the address here if it runs on another host.
@@ -14,9 +15,13 @@ ONLINE_STORE_PATH = DATA_DIR / "online_store.db"
 OFFLINE_STORE_PATH = DATA_DIR / "offline_store.duckdb"
 SQL_DIR = Path(__file__).resolve().parents[1] / "store" / "sql"
 
-# Rules for the model. They are only in the prompt: `approve_discount` does not check them.
+# The pricing policy. The prompt tells it to the model, and `approve_discount` enforces it.
+MAX_DISCOUNT = Decimal("20")  # percent
+LOW_CHURN_MAX_DISCOUNT = Decimal("5")  # percent, for customers who will probably stay
+LOW_CHURN_THRESHOLD = Decimal("0.3")
+
+# Advice for the model, only in the prompt.
 HIGH_CHURN_THRESHOLD = 0.7
-LOW_CHURN_THRESHOLD = 0.3
 
 # Used when DuckDB has no history for the customer.
 DEFAULT_CHURN_PROBABILITY = 0.5

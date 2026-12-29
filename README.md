@@ -6,7 +6,7 @@ It is the code of the article [Schema-Guided Reasoning: vLLM, XGrammar, and Pyda
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/one-number.dark.svg">
-  <img alt="The model fills four fields. Code does not read the three text fields. approve_discount gets max_discount_percent from the model, and the cart value and margin directly from SQLite. It approves 15 and rejects 25." src="docs/diagrams/one-number.svg" width="840">
+  <img alt="The model fills four fields. Code does not read the three text fields. approve_discount gets max_discount_percent from the model, and the churn probability, cart value and margin directly from the two databases. It approves 15 and rejects 25." src="docs/diagrams/one-number.svg" width="840">
 </picture>
 
 ## Try it without a model
@@ -70,11 +70,11 @@ docker run --rm --shm-size=4g -p 8000:8000 \
 
 ## The policy
 
-`approve_discount` in [`sgr/agent.py`](sgr/agent.py) rounds the proposal down to two digits and compares it with the margin and with 20 percent. A proposal above the limit is rejected, not lowered, so you see in the output what the model wanted.
+`approve_discount` in [`sgr/agent.py`](sgr/agent.py) rounds the proposal down to two digits and compares it with the margin and with 20 percent. For a customer who will probably stay, with a churn probability below 0.3, the limit is 5 percent. A proposal above the limit is rejected, not lowered, so you see in the output what the model wanted.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/policy.dark.svg">
-  <img alt="The code approves a discount up to the smaller of the cart margin and 20 percent. A proposal of 15 passes at a margin of 20 percent and fails at a margin of 10 percent. The rule for a low churn probability is only in the prompt." src="docs/diagrams/policy.svg" width="840">
+  <img alt="The code approves a discount up to the smaller of the cart margin and 20 percent. A proposal of 15 passes at a margin of 20 percent and fails at a margin of 10 percent. With a churn probability below 0.3 the limit is 5 percent." src="docs/diagrams/policy.svg" width="840">
 </picture>
 
 An answer that is cut off, refused or empty raises a `ValueError` before anything is parsed. The agent does not retry and never issues a coupon.
@@ -86,7 +86,7 @@ An answer that is cut off, refused or empty raises a `ValueError` before anythin
 | [`sgr/models/schemas.py`](sgr/models/schemas.py) | `RouterSchema` (fetch data or answer directly) and `PricingLogic` (analysis, then the number) |
 | [`sgr/utils/llm_client.py`](sgr/utils/llm_client.py) | The request with `structured_outputs`, and `completed_content`, which rejects incomplete answers |
 | [`sgr/agent.py`](sgr/agent.py) | Two model calls, the data between them, and the policy |
-| [`sgr/prompts/pricing.py`](sgr/prompts/pricing.py) | The rules that the model reads |
+| [`sgr/prompts/pricing.py`](sgr/prompts/pricing.py) | The policy as the model reads it |
 
 ## Development
 

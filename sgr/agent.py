@@ -9,7 +9,13 @@ from decimal import ROUND_DOWN, Decimal
 
 from openai import OpenAIError
 
-from .config.constants import DEFAULT_API_BASE_URL, DEFAULT_CHURN_PROBABILITY
+from .config.constants import (
+    DEFAULT_API_BASE_URL,
+    DEFAULT_CHURN_PROBABILITY,
+    LOW_CHURN_MAX_DISCOUNT,
+    LOW_CHURN_THRESHOLD,
+    MAX_DISCOUNT,
+)
 from .models.schemas import PricingLogic, RouterSchema
 from .prompts.pricing import ASSISTANT_FETCH_MESSAGE, build_pricing_context_prompt
 from .prompts.routing import build_routing_prompt
@@ -21,20 +27,23 @@ def approve_discount(offer: PricingLogic, context: dict) -> Decimal:
     """Enforce the pricing policy independently of the model's explanation."""
     cart_value = Decimal(str(context["current_cart_value"]))
     margin = Decimal(str(context["cart_profit_margin"]))
+    churn = Decimal(str(context.get("churn_probability", DEFAULT_CHURN_PROBABILITY)))
     proposed = Decimal(str(offer.max_discount_percent))
 
-    if not all(value.is_finite() for value in (cart_value, margin, proposed)):
+    if not all(value.is_finite() for value in (cart_value, margin, churn, proposed)):
         raise ValueError("Pricing values must be finite")
-    if cart_value <= 0 or not Decimal("0") <= margin <= Decimal("1"):
+    if cart_value <= 0 or not all(Decimal("0") <= v <= Decimal("1") for v in (margin, churn)):
         raise ValueError("Invalid pricing context")
 
-    if not Decimal("0") <= proposed <= Decimal("20"):
+    # A customer who will probably stay gets a smaller discount.
+    highest = LOW_CHURN_MAX_DISCOUNT if churn < LOW_CHURN_THRESHOLD else MAX_DISCOUNT
+    if not Decimal("0") <= proposed <= highest:
         raise ValueError("Proposed discount violates pricing policy")
     # Policy rounds down to hundredths of a percentage point before approval.
     approved = proposed.quantize(Decimal("0.01"), rounding=ROUND_DOWN)
     gross_profit = cart_value * margin
     discount_cost = cart_value * approved / Decimal("100")
-    policy_cap = min(margin * Decimal("100"), Decimal("20"))
+    policy_cap = min(margin * Decimal("100"), highest)
     if not Decimal("0") <= approved <= policy_cap or discount_cost > gross_profit:
         raise ValueError("Proposed discount violates pricing policy")
 

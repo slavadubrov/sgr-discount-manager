@@ -14,14 +14,15 @@ from sgr.models.schemas import PricingLogic
 from sgr.utils.llm_client import completed_content
 
 
-def discount(proposal, margin="0.2", cart="200"):
+def discount(proposal, margin="0.2", cart="200", **history):
     offer = PricingLogic(
         churn_analysis="",
         financial_analysis="",
         margin_math="",
         max_discount_percent=proposal,
     )
-    return approve_discount(offer, {"current_cart_value": cart, "cart_profit_margin": margin})
+    context = {"current_cart_value": cart, "cart_profit_margin": margin, **history}
+    return approve_discount(offer, context)
 
 
 def test_approves_proposals_inside_the_policy():
@@ -35,6 +36,21 @@ def test_rounds_down_before_the_margin_check():
     assert discount("12.346", "0.12346") == Decimal("12.34")
     with pytest.raises(ValueError):
         discount("12.35", "0.12346")
+
+
+def test_low_churn_probability_lowers_the_limit():
+    assert discount("5", churn_probability=0.29) == 5
+    with pytest.raises(ValueError):
+        discount("5.01", churn_probability=0.29)
+    assert discount("20", churn_probability=0.3) == 20
+    with pytest.raises(ValueError):
+        discount("5", margin="0.04", churn_probability=0.29)
+
+
+@pytest.mark.parametrize("churn", ["NaN", "Infinity", "-0.1", "1.1"])
+def test_rejects_invalid_churn_probability(churn):
+    with pytest.raises(ValueError):
+        discount("5", churn_probability=churn)
 
 
 @pytest.mark.parametrize("proposal", ["20.01", "-0.001", "NaN", "Infinity", "-Infinity"])
