@@ -1,4 +1,4 @@
-"""Utility functions for the SGR discount manager."""
+"""Client for the vLLM server."""
 
 from .llm_client import LLMClient, completed_content
 

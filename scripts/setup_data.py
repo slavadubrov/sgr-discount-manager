@@ -1,67 +1,49 @@
-import os
+"""Write the two demo databases with ten synthetic customers, user_100 to user_109."""
+
 import random
 import sqlite3
+from contextlib import closing
 
 import duckdb
 
-DATA_DIR = "data"
-SQL_DIR = "sgr/store/sql"
+from sgr.config.constants import DATA_DIR, OFFLINE_STORE_PATH, ONLINE_STORE_PATH
+from sgr.store.hybrid_store import load_sql
+
+# The agent's example customer has the values of the article. The others are random.
+EXAMPLE_USER = "user_102"
+EXAMPLE_HISTORY = (EXAMPLE_USER, 1500.0, 0.8, 21)
+EXAMPLE_SESSION = (EXAMPLE_USER, 200.0, 0.2, "Normal")
 
 
-def load_sql(filename):
-    with open(f"{SQL_DIR}/{filename}", "r") as f:
-        return f.read()
+def random_history(user_id: str, rng: random.Random) -> tuple:
+    """Lifetime value, churn probability and days between two orders."""
+    return user_id, round(rng.uniform(50, 5000), 2), round(rng.random(), 2), rng.randint(5, 60)
 
 
-def create_dummy_data():
-    users = [f"user_{i}" for i in range(100, 110)]  # user_100 to user_109
+def random_session(user_id: str, rng: random.Random) -> tuple:
+    """Cart value, margin (5% to 40%) and stock level."""
+    stock = rng.choice(["High", "Normal", "Low", "Critical"])
+    return user_id, round(rng.uniform(20, 800), 2), round(rng.uniform(0.05, 0.40), 2), stock
 
-    # Ensure data directory exists
-    os.makedirs(DATA_DIR, exist_ok=True)
 
-    # --- 1. Setup COLD Store (DuckDB) ---
-    # Represents Historical Data (LTV, Churn) - Calculated Nightly
-    print("🧊 Initializing Cold Store (DuckDB)...")
-    db_path = os.path.join(DATA_DIR, "offline_store.duckdb")
-    con_duck = duckdb.connect(db_path)
-    con_duck.execute(load_sql("setup_duckdb.sql"))
+def create_demo_data() -> None:
+    rng = random.Random(42)  # The same customers on every computer.
+    others = [f"user_{i}" for i in range(100, 110) if f"user_{i}" != EXAMPLE_USER]
+    history = [EXAMPLE_HISTORY, *(random_history(user, rng) for user in others)]
+    sessions = [EXAMPLE_SESSION, *(random_session(user, rng) for user in others)]
+    DATA_DIR.mkdir(exist_ok=True)
 
-    # Generate random historical profiles
-    insert_sql = load_sql("insert_analytics.sql")
-    for uid in users:
-        # Randomize: Some users are "High Value/High Risk" (Targets for discounts)
-        ltv = round(random.uniform(50.0, 5000.0), 2)
-        churn = round(random.random(), 2)
-        days = random.randint(5, 60)
+    with duckdb.connect(str(OFFLINE_STORE_PATH)) as con:
+        con.execute(load_sql("setup_duckdb.sql"))
+        con.executemany(load_sql("insert_analytics.sql"), history)
+    print(f"🧊 {OFFLINE_STORE_PATH.name}: history of {len(history)} customers")
 
-        con_duck.execute(insert_sql, [uid, ltv, churn, days])
-
-    con_duck.close()
-
-    # --- 2. Setup HOT Store (SQLite) ---
-    # Represents Real-Time Data (Cart, Margin) - Changes Millisecond by Millisecond
-    print("🔥 Initializing Hot Store (SQLite)...")
-    sql_path = os.path.join(DATA_DIR, "online_store.db")
-    con_sql = sqlite3.connect(sql_path)
-    cursor = con_sql.cursor()
-    cursor.executescript(
-        load_sql("setup_sqlite.sql")
-    )  # executescript for multi-statement
-
-    # Generate random active sessions
-    inventory_levels = ["High", "Normal", "Low", "Critical"]
-    insert_session_sql = load_sql("insert_session.sql")
-    for uid in users:
-        cart = round(random.uniform(20.0, 800.0), 2)
-        margin = round(random.uniform(0.05, 0.40), 2)  # 5% to 40% margin
-        inv = random.choice(inventory_levels)
-
-        cursor.execute(insert_session_sql, (uid, cart, margin, inv))
-
-    con_sql.commit()
-    con_sql.close()
-    print("✅ Databases populated with dummy data.")
+    with closing(sqlite3.connect(ONLINE_STORE_PATH)) as con:
+        con.executescript(load_sql("setup_sqlite.sql"))
+        con.executemany(load_sql("insert_session.sql"), sessions)
+        con.commit()
+    print(f"🔥 {ONLINE_STORE_PATH.name}: live sessions of {len(sessions)} customers")
 
 
 if __name__ == "__main__":
-    create_dummy_data()
+    create_demo_data()

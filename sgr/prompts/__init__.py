@@ -1,4 +1,4 @@
-"""Prompt templates for the SGR discount manager."""
+"""The prompts of the two model calls."""
 
 from .pricing import ASSISTANT_FETCH_MESSAGE, build_pricing_context_prompt
 from .routing import build_routing_prompt

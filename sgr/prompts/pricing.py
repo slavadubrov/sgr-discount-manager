@@ -1,14 +1,12 @@
-"""Pricing decision prompts for discount calculation.
+"""Prompt for the pricing call.
 
-This module contains prompts used by the pricing phase of the agent
-to ask the model for a discount proposal. The rules here guide the model;
-`sgr.agent.approve_discount` is the rule that the application enforces.
+The rules here only guide the model. `sgr.agent.approve_discount` enforces rule 1. Nothing checks
+rules 2 and 3.
 """
 
 from ..config.constants import HIGH_CHURN_THRESHOLD, LOW_CHURN_THRESHOLD
 
 ASSISTANT_FETCH_MESSAGE = "I'll fetch the user's profile now."
-"""Standard assistant message when initiating feature lookup."""
 
 USER_DATA_TEMPLATE = """User profile retrieved. Now calculate and respond with a pricing decision.
 
@@ -47,7 +45,7 @@ def build_pricing_context_prompt(
     return USER_DATA_TEMPLATE.format(
         churn_prob=churn_prob,
         cart_val=cart_val,
-        margin_percent=margin * 100,
+        margin_percent=round(margin * 100, 2),
         user_ltv=user_ltv,
         high_churn_threshold=HIGH_CHURN_THRESHOLD,
         low_churn_threshold=LOW_CHURN_THRESHOLD,

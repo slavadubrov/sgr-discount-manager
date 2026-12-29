@@ -1,29 +1,28 @@
-"""LLM client for schema-constrained generation with vLLM.
+"""Client for a vLLM server that fills a Pydantic schema.
 
-vLLM's structured outputs constrain the JSON shape during generation. The
-backend (for example XGrammar) is set on the server with
-`--structured-outputs-config.backend`. The application still checks that the
-completion finished, validates it with Pydantic, and enforces the discount
-policy in `sgr.agent.approve_discount`.
+vLLM's structured outputs constrain the JSON shape during generation. The backend, for example
+XGrammar, is set on the server with `--structured-outputs-config.backend`. This client checks that
+the answer is complete and validates it. `sgr.agent.approve_discount` applies the discount policy.
 """
 
-from __future__ import annotations
-
 import json
-from typing import TYPE_CHECKING, Self, TypeVar
+from typing import TypeVar
 
 from openai import OpenAI
+from pydantic import BaseModel
 
 from ..config.constants import (
     DEFAULT_API_BASE_URL,
     DEFAULT_API_KEY,
     DEFAULT_TEMPERATURE,
+    MAX_COMPLETION_TOKENS,
 )
 
-if TYPE_CHECKING:
-    from pydantic import BaseModel
+T = TypeVar("T", bound=BaseModel)
 
-T = TypeVar("T", bound="BaseModel")
+
+class NoModelServer(RuntimeError):
+    """Something answers at the address, but it is not a vLLM server with a model."""
 
 
 def completed_content(completion) -> str:
@@ -40,83 +39,39 @@ def completed_content(completion) -> str:
 
 
 class LLMClient:
-    """Wrapper for an OpenAI-compatible vLLM server with structured outputs.
-
-    Example:
-        >>> from sgr.models.schemas import RouterSchema
-        >>> llm = LLMClient()
-        >>> messages = [{"role": "user", "content": "Hello"}]
-        >>> result = llm.run_sgr(messages, RouterSchema)
-    """
-
-    _instance: Self | None = None
-
-    def __new__(cls, base_url: str | None = None, api_key: str | None = None) -> Self:
-        """Reuse one client per process."""
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-            cls._instance._initialized = False
-        return cls._instance
-
     def __init__(
-        self,
-        base_url: str | None = None,
-        api_key: str | None = None,
+        self, base_url: str = DEFAULT_API_BASE_URL, api_key: str = DEFAULT_API_KEY
     ) -> None:
-        """Initialize the LLM client.
+        self.client = OpenAI(base_url=base_url, api_key=api_key)
+        self.model = self._served_model()
 
-        Args:
-            base_url: API base URL. Defaults to a local vLLM server.
-            api_key: API key. Local vLLM commonly has no authentication;
-                "EMPTY" is not authentication.
-        """
-        if getattr(self, "_initialized", False):
-            return
-
-        self.client = OpenAI(
-            base_url=base_url or DEFAULT_API_BASE_URL,
-            api_key=api_key or DEFAULT_API_KEY,
-        )
-        self.model = self._get_available_model()
-        self._initialized = True
-
-    def _get_available_model(self) -> str:
-        """Auto-detect the model running on the vLLM server."""
-        models = self.client.models.list()
-        if not models.data:
-            raise RuntimeError("vLLM reported no available models")
-        return models.data[0].id
+    def _served_model(self) -> str:
+        """Ask the server which model it runs, so the name is set in one place only."""
+        response = self.client.models.with_raw_response.list()
+        try:
+            return response.http_response.json()["data"][0]["id"]
+        except (ValueError, LookupError, TypeError) as error:
+            raise NoModelServer("another program uses this port, or no model is loaded") from error
 
     def run_sgr(self, messages: list[dict], schema_class: type[T]) -> T:
-        """Run inference with Schema-Guided Reasoning constraints.
+        """Let the model fill `schema_class`. The first message must be the system message.
 
-        Uses vLLM structured outputs to constrain the JSON shape at generation
-        time, then checks completion and validates the result with Pydantic.
-
-        Raises:
-            ValueError: If the completion is incomplete, refused, or empty.
-            ValidationError: If the response does not match the schema.
+        Raises ValueError if the answer is incomplete, refused or empty, and Pydantic's
+        ValidationError if it does not match the schema.
         """
         schema_dict = schema_class.model_json_schema()
 
-        # Add the schema to the system message for prompt guidance
-        enhanced_messages = messages.copy()
-        if enhanced_messages and enhanced_messages[0]["role"] == "system":
-            schema_json = json.dumps(schema_dict, indent=2)
-            enhanced_messages[0] = {
-                "role": "system",
-                "content": (
-                    enhanced_messages[0]["content"]
-                    + f"\n\nRespond with JSON matching this schema:\n{schema_json}"
-                ),
-            }
+        # Add the schema to the system message, so the model knows the fields.
+        system, *rest = messages
+        schema_json = json.dumps(schema_dict, indent=2)
+        content = f"{system['content']}\n\nRespond with JSON matching this schema:\n{schema_json}"
 
-        # vLLM v0.12+ structured outputs. Configure the backend on the server.
-        # See: https://docs.vllm.ai/en/latest/features/structured_outputs/
+        # https://docs.vllm.ai/en/latest/features/structured_outputs/
         completion = self.client.chat.completions.create(
             model=self.model,
-            messages=enhanced_messages,
+            messages=[{"role": "system", "content": content}, *rest],
             temperature=DEFAULT_TEMPERATURE,
+            max_completion_tokens=MAX_COMPLETION_TOKENS,
             extra_body={"structured_outputs": {"json": schema_dict}},
         )
 

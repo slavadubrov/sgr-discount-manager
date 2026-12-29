@@ -21,9 +21,7 @@ def discount(proposal, margin="0.2", cart="200"):
         margin_math="",
         max_discount_percent=proposal,
     )
-    return approve_discount(
-        offer, {"current_cart_value": cart, "cart_profit_margin": margin}
-    )
+    return approve_discount(offer, {"current_cart_value": cart, "cart_profit_margin": margin})
 
 
 def test_approves_proposals_inside_the_policy():
@@ -39,9 +37,7 @@ def test_rounds_down_before_the_margin_check():
         discount("12.35", "0.12346")
 
 
-@pytest.mark.parametrize(
-    "proposal", ["20.01", "-0.001", "NaN", "Infinity", "-Infinity"]
-)
+@pytest.mark.parametrize("proposal", ["20.01", "-0.001", "NaN", "Infinity", "-Infinity"])
 def test_rejects_proposals_outside_the_policy(proposal):
     with pytest.raises(ValueError):
         discount(proposal)
@@ -61,9 +57,7 @@ def test_rejects_invalid_cart_value(cart):
 
 def response(reason="stop", content='{"discount": 15}', refusal=None):
     message = SimpleNamespace(content=content, refusal=refusal)
-    return SimpleNamespace(
-        choices=[SimpleNamespace(finish_reason=reason, message=message)]
-    )
+    return SimpleNamespace(choices=[SimpleNamespace(finish_reason=reason, message=message)])
 
 
 def test_accepts_a_finished_completion():

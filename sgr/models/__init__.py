@@ -1,8 +1,4 @@
-"""Pydantic models for schema-guided inference.
-
-This module defines the response schemas used to constrain LLM outputs
-during routing and pricing phases of the agent.
-"""
+"""The schemas that the model fills."""
 
 from .schemas import FeatureLookup, GeneralResponse, PricingLogic, RouterSchema
 

@@ -1,3 +1,9 @@
+"""The two schemas that the model fills, one for each call.
+
+No field has a default value. Pydantic would export it as optional, and the decoder would let
+the model leave it out.
+"""
+
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -8,14 +14,14 @@ class FeatureLookup(BaseModel):
     """Route to DB lookup if pricing context is needed."""
 
     rationale: str
-    tool_name: Literal["fetch_user_features"] = "fetch_user_features"
+    tool_name: Literal["fetch_user_features"]
     user_id: str
 
 
 class GeneralResponse(BaseModel):
     """Standard response for non-pricing queries."""
 
-    tool_name: Literal["respond"] = "respond"
+    tool_name: Literal["respond"]
     content: str
 
 
@@ -30,12 +36,8 @@ class PricingLogic(BaseModel):
     """
 
     # 1. Data Analysis (Reflection)
-    churn_analysis: str = Field(
-        ..., description="Analyze churn_probability (High > 0.7)."
-    )
-    financial_analysis: str = Field(
-        ..., description="Analyze cart_value and profit_margin."
-    )
+    churn_analysis: str = Field(..., description="Analyze churn_probability (High > 0.7).")
+    financial_analysis: str = Field(..., description="Analyze cart_value and profit_margin.")
 
     # 2. Recorded calculation; application code recomputes policy
     margin_math: str = Field(
