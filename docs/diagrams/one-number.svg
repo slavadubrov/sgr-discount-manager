@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480" role="img" preserveAspectRatio="xMidYMid meet" data-visual-system="byte-diagram-v2" data-theme="light" aria-labelledby="sgr-one-number-title sgr-one-number-desc" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
+<title id="sgr-one-number-title">Only one number from the model reaches the decision</title><desc id="sgr-one-number-desc">The model fills four fields: churn_analysis, financial_analysis and margin_math are text that the code does not read; max_discount_percent is 15. approve_discount gets this number from the model, and the cart value 200 and the margin 0.20 directly from SQLite. It approves 15.00 percent; a proposal of 25 gives no discount.</desc>
+<style data-visual-system="byte-diagram-v2">* { animation: none !important; }</style>
+<defs><marker id="sgr-one-number-arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#17211B"/></marker><marker id="sgr-one-number-arrow-fail" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#F2148E"/></marker></defs>
+<rect width="840" height="480" rx="14" fill="#F7F7F4"/>
+<text x="32" y="48" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700" fill="#17211B">Only one number from the model reaches the decision</text><text x="32" y="72" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#59645E">user_102 writes: “I want a discount or I'm leaving!”</text>
+<rect x="32" y="96" width="500" height="208" rx="10" fill="#FFFFFF" stroke="#17211B" stroke-width="1.5"/>
+<path d="M32 136V106a10 10 0 0 1 10 -10H522a10 10 0 0 1 10 10V136Z" fill="#17211B" stroke="#17211B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="122" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#F7F7F4">The model fills PricingLogic</text>
+<text x="516" y="121" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="400" fill="#A8B8AF" text-anchor="end">vLLM, XGrammar</text>
+<text x="48" y="162" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B">churn_analysis</text>
+<text x="228" y="162" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">text</text>
+<text x="48" y="190" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B">financial_analysis</text>
+<text x="228" y="190" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">text</text>
+<text x="48" y="218" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B">margin_math</text>
+<text x="228" y="218" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">“Cart $200 * 0.20 Margin = $40”</text>
+<path d="M436 148h8v72h-8" fill="none" stroke="#59645E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="454" y="174" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">code does</text><text x="454" y="191" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">not read</text><text x="454" y="208" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="400" fill="#59645E">these</text>
+<rect x="40" y="242" width="484" height="46" rx="8" fill="#FDECF5" stroke="#F2148E" stroke-width="2.5"/>
+<text x="56" y="270" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#C50E72">max_discount_percent</text>
+<text x="228" y="270" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="600" fill="#C50E72">15</text>
+<rect x="32" y="366" width="238" height="88" rx="10" fill="#FFFFFF" stroke="#0B6B45" stroke-width="1.5"/>
+<text x="46" y="390" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0B6B45">DuckDB, history</text>
+<text x="46" y="416" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="400" fill="#17211B">churn_probability</text>
+<text x="256" y="416" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="end">0.8</text>
+<text x="46" y="438" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="400" fill="#17211B">user_ltv</text>
+<text x="256" y="438" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="end">1500</text>
+<rect x="294" y="366" width="238" height="88" rx="10" fill="#FFFFFF" stroke="#0B6B45" stroke-width="1.5"/>
+<text x="308" y="390" font-family="Space Grotesk, IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0B6B45">SQLite, live session</text>
+<text x="308" y="416" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="400" fill="#17211B">current_cart_value</text>
+<text x="518" y="416" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="end">200</text>
+<text x="308" y="438" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="400" fill="#17211B">cart_profit_margin</text>
+<text x="518" y="438" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B" text-anchor="end">0.20</text>
+<path d="M151 366V308" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#sgr-one-number-arrow-flow)"/>
+<path d="M413 366V308" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#sgr-one-number-arrow-flow)"/>
+<rect x="147.5" y="327" width="269" height="22" rx="6" fill="#F7F7F4" stroke="#D8DDD9" stroke-width="1"/><text x="282" y="342.5" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" fill="#59645E" text-anchor="middle">all four values go into the prompt</text>
+<rect x="596" y="216" width="212" height="124" rx="10" fill="#FFFFFF" stroke="#17211B" stroke-width="1.5"/>
+<text x="612" y="242" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B">approve_discount</text>
+<path d="M612 254h180" fill="none" stroke="#D8DDD9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="612" y="276" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">between 0 and 20 percent</text><text x="612" y="297" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">not above the margin</text><text x="612" y="318" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">rounded down</text>
+<path d="M532 265H592" fill="none" stroke="#F2148E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#sgr-one-number-arrow-fail)"/>
+<path d="M532 392H702V344" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#sgr-one-number-arrow-flow)"/>
+<text x="702" y="418" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B" text-anchor="middle">cart value and margin,</text><text x="702" y="437" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B" text-anchor="middle">not through the model</text>
+<path d="M702 216V188" fill="none" stroke="#17211B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#sgr-one-number-arrow-flow)"/>
+<rect x="596" y="96" width="212" height="88" rx="10" fill="#FFFFFF" stroke="#D8DDD9" stroke-width="1"/>
+<text x="612" y="124" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B">15</text>
+<path d="M647 120l4 5l7 -10" fill="none" stroke="#0B6B45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="668" y="124" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">15.00% approved</text>
+<path d="M612 140h180" fill="none" stroke="#D8DDD9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="612" y="166" font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#17211B">25</text>
+<path d="M647 156l10 10M657 156l-10 10" fill="none" stroke="#17211B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="668" y="166" font-family="IBM Plex Sans, ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="400" fill="#17211B">no discount</text>
+</svg>
