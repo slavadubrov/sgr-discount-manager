@@ -91,3 +91,5 @@ An answer that is cut off, refused or empty raises a `ValueError` before anythin
 ## Development
 
 `make help` lists all targets. `make check` runs Ruff, Pyrefly, Skylos and the tests. The code runs on Python 3.12 and later, and uv installs 3.14 by default.
+
+License: [MIT](LICENSE).
