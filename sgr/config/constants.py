@@ -1,54 +1,27 @@
-"""Application constants and configuration values.
+"""Settings of the demo."""
 
-This module centralizes all magic values, thresholds, and configuration
-constants used throughout the application. Following the principle of
-single source of truth, all hardcoded values should be defined here.
-"""
+from decimal import Decimal
+from pathlib import Path
 
-# =============================================================================
-# API Configuration
-# =============================================================================
-DEFAULT_API_BASE_URL: str = "http://localhost:8000/v1"
-"""Base URL for the vLLM OpenAI-compatible API server."""
+# The vLLM server. Change the address here if it runs on another host.
+DEFAULT_API_BASE_URL = "http://localhost:8000/v1"
+DEFAULT_API_KEY = "EMPTY"  # A local vLLM server has no authentication.
+DEFAULT_TEMPERATURE = 0.1  # Less variation between runs, but not repeatable.
+MAX_COMPLETION_TOKENS = 1024  # Stops a model that repeats spaces or line breaks.
 
-DEFAULT_API_KEY: str = "EMPTY"
-"""API key for vLLM server (EMPTY for local deployment)."""
+# The two databases that `python -m scripts.setup_data` writes.
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+ONLINE_STORE_PATH = DATA_DIR / "online_store.db"
+OFFLINE_STORE_PATH = DATA_DIR / "offline_store.duckdb"
+SQL_DIR = Path(__file__).resolve().parents[1] / "store" / "sql"
 
-DEFAULT_TEMPERATURE: float = 0.1
-"""Temperature for LLM inference (low to reduce sampling variation; not deterministic)."""
+# The pricing policy. The prompt tells it to the model, and `approve_discount` enforces it.
+MAX_DISCOUNT = Decimal("20")  # percent
+LOW_CHURN_MAX_DISCOUNT = Decimal("5")  # percent, for customers who will probably stay
+LOW_CHURN_THRESHOLD = Decimal("0.3")
 
-# =============================================================================
-# Data Paths
-# =============================================================================
-DATA_DIR: str = "data"
-"""Directory for database files."""
+# Advice for the model, only in the prompt.
+HIGH_CHURN_THRESHOLD = 0.7
 
-OFFLINE_STORE_PATH: str = "data/offline_store.duckdb"
-"""Path to DuckDB analytical (cold) store."""
-
-ONLINE_STORE_PATH: str = "data/online_store.db"
-"""Path to SQLite operational (hot) store."""
-
-SQL_DIR: str = "sgr/store/sql"
-"""Directory containing SQL query files."""
-
-# =============================================================================
-# Business Rules - Churn Thresholds
-# =============================================================================
-HIGH_CHURN_THRESHOLD: float = 0.7
-"""Churn probability above which aggressive discounts are offered."""
-
-LOW_CHURN_THRESHOLD: float = 0.3
-"""Churn probability below which minimal discounts are offered."""
-
-# =============================================================================
-# Business Rules - Default Values
-# =============================================================================
-DEFAULT_CHURN_PROBABILITY: float = 0.5
-"""Default churn probability when data is unavailable."""
-
-DEFAULT_CART_VALUE: float = 100.0
-"""Default cart value in dollars when data is unavailable."""
-
-DEFAULT_PROFIT_MARGIN: float = 0.2
-"""Default profit margin (20%) when data is unavailable."""
+# Used when DuckDB has no history for the customer.
+DEFAULT_CHURN_PROBABILITY = 0.5

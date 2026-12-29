@@ -1,8 +1,9 @@
 [project]
 name = "sgr-discount-manager"
 version = "0.1.0"
-description = "Schema-Guided Reasoning demo: vLLM structured outputs plus an application-side discount policy"
+description = "A model proposes a discount in a fixed JSON schema (vLLM, XGrammar), plain Python approves or rejects it"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.4.2",
@@ -11,15 +12,29 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["ruff", "pyrefly", "skylos",
-    "pre-commit>=4.5.0",
-    "pytest>=8.0",
-    "sqlfluff>=3.5.0",
-]
+dev = ["pyrefly", "pytest>=8.0", "ruff", "skylos"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.skylos]
+# Local files that are not in Git, and SQL that Skylos cannot read (it knows only PostgreSQL).
+exclude = [".env", ".env.*", ".skylos", "data", "sgr/store/sql"]
+# Pyrefly checks the types here, and there is no pre-commit file.
+ignore = ["SKY-R101", "SKY-R104"]
+
+[tool.skylos.gate]
+max_high = 0
+max_quality = 100000 # complexity and style findings are advice
 
 [tool.uv]
 exclude-newer = "7 days"
